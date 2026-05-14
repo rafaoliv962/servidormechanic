@@ -1,0 +1,46 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ... mantenha os seus modelos (Cliente, Produto, Servico) iguais abaixo
+
+// 1. GERENCIAMENTO DE CLIENTES E VEÍCULOS (Adaptado para Barbearia)
+model Cliente {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  celular   String    @unique
+  cabelo    String?   // Observações sobre o tipo de corte/cabelo do cliente
+  barba     String?   // Observações sobre o estilo de barba preferido
+  servicos  Servico[] // Vínculo com o histórico de serviços do cliente
+  createdAt DateTime  @default(now())
+}
+
+// 2. ENTRADA E CONTROLE DE ESTOQUE
+model Produto {
+  id         Int       @id @default(autoincrement())
+  nome       String    @unique
+  quantidade Int
+  precoCusto Float
+  precoVenda Float
+  servicos   Servico[] // Vínculo com serviços onde o produto foi consumido
+}
+
+// 3. ÁREA DE SERVIÇOS / ORDEM DE SERVIÇO (O.S.)
+model Servico {
+  id             Int      @id @default(autoincrement())
+  clienteId      Int
+  cliente        Cliente  @relation(fields: [clienteId], references: [id])
+  barbeiro       String   // Nome do barbeiro que realizou o serviço
+  descricao      String   // O que foi feito (Ex: Corte Degradê + Barba)
+  observacoes    String?  // O que tem que ser feito / Notas para o futuro
+  alertaCliente  String?  // Alerta automático (Ex: "Retornar em 15 dias para manutenção")
+  produtoUsadoId Int?
+  produtoUsado   Produto? @relation(fields: [produtoUsadoId], references: [id])
+  valorTotal     Float
+  dataServico    DateTime @default(now())
+}
